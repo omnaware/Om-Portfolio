@@ -384,18 +384,18 @@ function initCursorParticleField() {
     const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
 
             const DARK_PALETTE = [
-            [59, 130, 246],   // Electric Blue
-            [168, 85, 247],   // Vibrant Purple
-            [236, 72, 153],   // Pink
-            [34, 211, 238]    // Cyan
-        ];
+        [79, 124, 255],   // Electric Blue
+        [96, 165, 250],   // Sky Royal Blue
+        [59, 130, 246],   // Vivid Blue
+        [125, 162, 255]   // Soft Periwinkle Blue
+    ];
 
-        const LIGHT_PALETTE = [
-            [37, 99, 235],    // Deep Blue
-            [124, 58, 237],   // Deep Purple
-            [219, 39, 119],   // Deep Pink
-            [8, 145, 178]     // Deep Cyan
-        ];
+    const LIGHT_PALETTE = [
+        [37, 99, 235],    // Cobalt Blue
+        [29, 78, 216],    // Deep Royal Blue
+        [59, 130, 246],   // Bright Blue
+        [30, 64, 175]     // Indigo Blue
+    ];
 
     let width = 0;
     let height = 0;
@@ -421,6 +421,11 @@ function initCursorParticleField() {
     const lerp = (start, end, amount) =>
         start + (end - start) * amount;
 
+    const smoothstep = (edge0, edge1, x) => {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+    };
+
     function sampleColor(palette, phase, mixAmount) {
         const len = palette.length;
         const wrapped = ((phase % len) + len) % len;
@@ -433,7 +438,7 @@ function initCursorParticleField() {
 
         const neutral = isLightTheme
             ? [100, 116, 139]
-            : [148, 163, 184];
+            : [148, 168, 210];
 
         const vibrantR = lerp(cA[0], cB[0], t);
         const vibrantG = lerp(cA[1], cB[1], t);
@@ -451,9 +456,9 @@ function initCursorParticleField() {
 
         const area = width * height;
         const spacing = clamp(
-            Math.round(Math.sqrt(area / 550)),
-            50,
-            60
+            Math.round(Math.sqrt(area / 1450)),
+            26,
+            36
         );
 
         const cols = Math.ceil(width / spacing) + 1;
@@ -461,8 +466,8 @@ function initCursorParticleField() {
 
         for (let row = 0; row < rows; row += 1) {
             for (let col = 0; col < cols; col += 1) {
-                const jitterX = (Math.random() - 0.5) * spacing * 0.72;
-                const jitterY = (Math.random() - 0.5) * spacing * 0.72;
+                const jitterX = (Math.random() - 0.5) * spacing * 0.76;
+                const jitterY = (Math.random() - 0.5) * spacing * 0.76;
 
                 const homeX = col * spacing + spacing * 0.5 + jitterX;
                 const homeY = row * spacing + spacing * 0.5 + jitterY;
@@ -475,7 +480,7 @@ function initCursorParticleField() {
                     vx: 0,
                     vy: 0,
                     seed: Math.random() * Math.PI * 2,
-                    sizeScale: 0.75 + Math.random() * 0.55,
+                    sizeScale: 0.75 + Math.random() * 0.5,
                     energy: 0,
                     angle: Math.random() * Math.PI * 2
                 });
@@ -503,39 +508,31 @@ function initCursorParticleField() {
             : DARK_PALETTE;
 
         const colorPhase =
-            p.homeX * 0.0046 +
-            p.homeY * 0.0038 +
-            Math.sin(p.angle) * 0.6 +
-            p.seed * 0.16 +
-            time * 0.25;
+            p.seed * 0.65 +
+            p.homeX * 0.002 +
+            p.homeY * 0.002 +
+            time * 0.2;
 
-            const colorMix = clamp(
-        0.65 + Math.pow(p.energy, 0.55) * 0.35,
-        0,
-        1
-    );
-
-        const rgb = sampleColor(palette, colorPhase, colorMix);
-
-        // Bright blinking effect
-        const blink = 0.5 + 0.5 *
-            Math.sin(time * 2.5 + p.seed * 3);
-
-        const baseAlpha = isLightTheme ? 0.12 : 0.10;
-
-        const alpha = clamp(
-            baseAlpha +
-            blink * 0.35 +
-            Math.pow(p.energy, 0.7) * 0.82,
-            0.08,
+        const colorMix = clamp(
+            Math.pow(p.energy, 0.45) * 1.35,
+            0,
             1
         );
 
-        // Smaller particle dots
-        const dashLength =
-            0.3 + p.energy * (6 + p.sizeScale * 3);
+        const rgb = sampleColor(palette, colorPhase, colorMix);
 
-        const lineWidth = 0.8 + p.energy * 1.2;
+        // Subtle starry shimmer at rest; bright crisp dashes inside the ring
+        const twinkle = 0.72 + 0.28 * Math.sin(time * 1.6 + p.seed * 2.5);
+        const baseAlpha = (isLightTheme ? 0.18 : 0.14) * twinkle;
+
+        const alpha = clamp(
+            baseAlpha + Math.pow(p.energy, 0.65) * 0.88,
+            0.08,
+            0.98
+        );
+
+        const dashLength = 0.25 + p.energy * (7.5 + p.sizeScale * 3.5);
+        const lineWidth = 1.15 + p.energy * 1.15;
 
         ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
         ctx.lineWidth = lineWidth;
@@ -546,17 +543,8 @@ function initCursorParticleField() {
         const sin = Math.sin(p.angle);
 
         ctx.beginPath();
-
-        ctx.moveTo(
-            p.x - cos * halfLen,
-            p.y - sin * halfLen
-        );
-
-        ctx.lineTo(
-            p.x + cos * halfLen,
-            p.y + sin * halfLen
-        );
-
+        ctx.moveTo(p.x - cos * halfLen, p.y - sin * halfLen);
+        ctx.lineTo(p.x + cos * halfLen, p.y + sin * halfLen);
         ctx.stroke();
     }
 
@@ -566,8 +554,8 @@ function initCursorParticleField() {
         ctx.clearRect(0, 0, width, height);
 
         if (pointer.active) {
-            const nextX = lerp(pointer.x, pointer.targetX, 0.24);
-            const nextY = lerp(pointer.y, pointer.targetY, 0.24);
+            const nextX = lerp(pointer.x, pointer.targetX, 0.14);
+            const nextY = lerp(pointer.y, pointer.targetY, 0.14);
 
             pointer.vx = nextX - pointer.x;
             pointer.vy = nextY - pointer.y;
@@ -576,115 +564,68 @@ function initCursorParticleField() {
             pointer.y = nextY;
 
             const speed = Math.hypot(pointer.vx, pointer.vy);
-
-            const targetEnergy = clamp(
-                0.42 + speed * 0.055,
-                0.42,
-                1
-            );
+            const targetEnergy = clamp(0.75 + speed * 0.035, 0.75, 1);
 
             pointer.energy = lerp(
                 pointer.energy,
                 targetEnergy,
-                speed > 0.4 ? 0.28 : 0.05
+                speed > 0.35 ? 0.22 : 0.08
             );
 
-            // Cursor glow
+            // Subtle small pointer indicator so movement stays easy to spot
+            ctx.save();
             ctx.beginPath();
-
-            ctx.arc(
-                pointer.x,
-                pointer.y,
-                20,
-                0,
-                Math.PI * 2
-            );
-
-                 ctx.fillStyle = `rgba(
-    ${isLightTheme ? "147, 197, 253" : "59, 130, 246"},
-    ${pointer.energy.toFixed(3)}
-)`;
-
-
-                ctx.shadowBlur = 15;
-    ctx.shadowColor = isLightTheme
-        ? "rgba(147, 197, 253, 0.5)"
-        : "rgba(59, 130, 246, 0.5)";
-
-        ctx.beginPath();
-    ctx.arc(pointer.x, pointer.y, 20, 0, Math.PI * 2);
-    ctx.fill();
-
-    /* Small white center point */
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = "ghostwhite";
-            // ctx.shadowColor = "transparent";
-            ctx.opacity = 1;
-            ctx.beginPath();
-            ctx.arc(pointer.x, pointer.y, 4, 0, Math.PI * 3);
+            ctx.arc(pointer.x, pointer.y, 3.2, 0, Math.PI * 2);
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = isLightTheme
+                ? "rgba(37, 99, 235, 0.45)"
+                : "rgba(96, 165, 250, 0.65)";
+            ctx.fillStyle = isLightTheme
+                ? `rgba(37, 99, 235, ${(0.55 * pointer.energy).toFixed(3)})`
+                : `rgba(147, 197, 253, ${(0.65 * pointer.energy).toFixed(3)})`;
             ctx.fill();
-                ctx.fill();
-
-            ctx.shadowBlur = 0;
+            ctx.restore();
         } else {
             pointer.vx *= 0.9;
             pointer.vy *= 0.9;
-            pointer.energy *= 0.955;
+            pointer.energy *= 0.93;
         }
 
         const outerRadius = clamp(
-            Math.min(width, height) * 0.50,
-            760,
-            900
+            Math.min(width, height) * 0.36,
+            220,
+            310
         );
-
-        const innerEye = 10;
 
         for (let i = 0; i < particles.length; i += 1) {
             const p = particles[i];
 
-            // Organic ambient movement
-            const driftScale = reducedMotionQuery.matches ? 0 : 2.2;
-
-            const driftX =
-                Math.sin(time * 0.65 + p.seed) * driftScale;
-
-            const driftY =
-                Math.cos(time * 0.55 + p.seed * 1.3) * driftScale;
+            // Subtle ambient breathing around home anchor
+            const driftScale = reducedMotionQuery.matches ? 0 : 1.6;
+            const driftX = Math.sin(time * 0.6 + p.seed) * driftScale;
+            const driftY = Math.cos(time * 0.5 + p.seed * 1.3) * driftScale;
 
             const anchorX = p.homeX + driftX;
             const anchorY = p.homeY + driftY;
 
             let targetEnergy = 0;
-
-            let targetAngle =
-                Math.sin(p.homeX * 0.006 + time * 0.6) * 0.7 +
-                Math.cos(p.homeY * 0.006 - time * 0.5) * 0.7;
+            let targetAngle = p.angle;
 
             if (pointer.energy > 0.01) {
                 const dx = p.x - pointer.x;
                 const dy = p.y - pointer.y;
-
                 const dist = Math.hypot(dx, dy);
 
                 if (dist < outerRadius && dist > 0.001) {
                     const normDist = dist / outerRadius;
 
-                    const falloff = Math.pow(
-                        1 - normDist,
-                        1.35
-                    );
-
-                    // Soft ring clearing
-                    const eyeAttenuation = dist < innerEye
-                        ? 0.35 + 0.65 * (dist / innerEye)
-                        : 1;
+                    // Hollow-center donut/ring profile matching the video
+                    const innerFade = smoothstep(0.16, 0.44, normDist);
+                    const outerFade = 1 - smoothstep(0.54, 1.0, normDist);
+                    const ringBand = innerFade * outerFade;
 
                     targetEnergy = clamp(
-                        falloff *
-                        eyeAttenuation *
-                        pointer.energy *
-                        1.25,
+                        ringBand * pointer.energy * 1.15,
                         0,
                         1
                     );
@@ -692,38 +633,20 @@ function initCursorParticleField() {
                     const nx = dx / dist;
                     const ny = dy / dist;
 
-                    // Double magnetic push
-                    const pushForce =
-                        (1 - normDist) *
-                        (1.5 + pointer.energy * 2.4) *
-                        2;
+                    const pushForce = ringBand * (0.9 + pointer.energy * 1.1);
+                    p.vx += nx * pushForce + pointer.vx * ringBand * 0.06;
+                    p.vy += ny * pushForce + pointer.vy * ringBand * 0.06;
 
-                    p.vx +=
-                        nx * pushForce +
-                        pointer.vx * falloff * 0.08;
-
-                    p.vy +=
-                        ny * pushForce +
-                        pointer.vy * falloff * 0.08;
-
-                    // Radial direction and organic flow
+                    // Radial outward orientation from the cursor
                     const radialAngle = Math.atan2(dy, dx);
-
-                    const flowOffset =
-                        Math.sin(
-                            p.homeX * 0.009 + time * 0.9
-                        ) * 3.50 +
-                        Math.cos(
-                            p.homeY * 0.009 - time * 0.75
-                        ) * 3.45;
-
-                    targetAngle = radialAngle + flowOffset;
+                    const subtleShimmer = Math.sin(time * 1.1 + p.seed) * 0.08;
+                    targetAngle = radialAngle + subtleShimmer;
                 }
             }
 
             // Spring back to anchor
-            p.vx += (anchorX - p.x) * 0.075;
-            p.vy += (anchorY - p.y) * 0.075;
+            p.vx += (anchorX - p.x) * 0.08;
+            p.vy += (anchorY - p.y) * 0.08;
 
             p.vx *= 0.82;
             p.vy *= 0.82;
@@ -734,7 +657,7 @@ function initCursorParticleField() {
             p.energy = lerp(
                 p.energy,
                 targetEnergy,
-                targetEnergy > p.energy ? 0.26 : 0.045
+                targetEnergy > p.energy ? 0.22 : 0.08
             );
 
             // Smooth angle interpolation
@@ -748,7 +671,7 @@ function initCursorParticleField() {
                 angleDiff += Math.PI * 2;
             }
 
-            p.angle += angleDiff * 0.18;
+            p.angle += angleDiff * 0.2;
 
             drawParticle(p, time);
         }
@@ -769,36 +692,33 @@ function initCursorParticleField() {
         }
     }
 
- const handlePointerMove = (clientX, clientY) => {
-
     const profileImage = document.querySelector(".profile-img");
-    // const profileImage = document.querySelector(".profile-image-wrapper");
 
-    if (profileImage) {
-        const rect = profileImage.getBoundingClientRect();
+    const handlePointerMove = (clientX, clientY) => {
+        if (profileImage) {
+            const rect = profileImage.getBoundingClientRect();
 
-        const isOverImage =
-            clientX >= rect.left &&
-            clientX <= rect.right &&
-            clientY >= rect.top &&
-            clientY <= rect.bottom;
+            const isOverImage =
+                clientX >= rect.left &&
+                clientX <= rect.right &&
+                clientY >= rect.top &&
+                clientY <= rect.bottom;
 
-        if (isOverImage) {
-            pointer.active = false;
-            pointer.energy = 0;
-            return;
+            if (isOverImage) {
+                pointer.active = false;
+                return;
+            }
         }
-    }
 
-    if (!pointer.active) {
-        pointer.x = clientX;
-        pointer.y = clientY;
-    }
+        if (!pointer.active) {
+            pointer.x = clientX;
+            pointer.y = clientY;
+        }
 
-    pointer.targetX = clientX;
-    pointer.targetY = clientY;
-    pointer.active = true;
-};
+        pointer.targetX = clientX;
+        pointer.targetY = clientY;
+        pointer.active = true;
+    };
 
     if (window.PointerEvent) {
         window.addEventListener("pointermove", (event) => {
