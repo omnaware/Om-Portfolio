@@ -1,0 +1,874 @@
+/* =====================================
+   HARUI - AI PORTFOLIO ASSISTANT UI
+   Helpful Advanced Responsive Understanding Intelligence
+===================================== */
+
+:root {
+    --harui-navy: #0d1324;
+    --harui-surface: #121a2f;
+    --harui-surface-elevated: #18233f;
+    --harui-card: rgba(20, 29, 52, 0.92);
+    --harui-border: rgba(96, 165, 250, 0.18);
+    --harui-border-strong: rgba(96, 165, 250, 0.36);
+    --harui-blue: #3b82f6;
+    --harui-blue-bright: #60a5fa;
+    --harui-indigo: #6366f1;
+    --harui-text: #f3f6fc;
+    --harui-muted: #9aa8c7;
+    --harui-shadow: 0 22px 55px rgba(2, 6, 23, 0.58);
+    --harui-ring: 0 0 0 3px rgba(96, 165, 250, 0.28);
+}
+
+body.light-theme {
+    --harui-navy: #f8faff;
+    --harui-surface: #ffffff;
+    --harui-surface-elevated: #eef3ff;
+    --harui-card: rgba(255, 255, 255, 0.96);
+    --harui-border: rgba(37, 99, 235, 0.16);
+    --harui-border-strong: rgba(37, 99, 235, 0.34);
+    --harui-blue: #2563eb;
+    --harui-blue-bright: #1d4ed8;
+    --harui-indigo: #4f46e5;
+    --harui-text: #111827;
+    --harui-muted: #55627a;
+    --harui-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    --harui-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+/* Option A Placement: Shift Back-to-Top cleanly above HARUI launcher */
+#back-to-top {
+    bottom: 92px;
+    right: 25px;
+}
+
+/* Root container lets cursor particles flow across the rest of the page */
+.harui-root {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1100;
+    font-family: 'Inter', sans-serif;
+}
+
+/* =====================================
+   FLOATING LAUNCHER (OPTION A)
+===================================== */
+
+.harui-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 18px 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--harui-border-strong);
+    background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+    color: #f8fafc;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.42);
+    cursor: pointer;
+    transition:
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s ease,
+        border-color 0.24s ease,
+        background 0.24s ease;
+}
+
+body.light-theme .harui-launcher {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.28);
+}
+
+.harui-launcher:hover {
+    transform: translateY(-3px);
+    border-color: var(--harui-blue-bright);
+    box-shadow: 0 14px 34px rgba(37, 99, 235, 0.32);
+}
+
+.harui-launcher:focus-visible {
+    outline: none;
+    box-shadow: var(--harui-ring), 0 12px 30px rgba(37, 99, 235, 0.3);
+}
+
+.harui-launcher-orb {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #ffffff;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.harui-launcher-orb::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(96, 165, 250, 0.55);
+    animation: harui-orb-pulse 2.6s ease-out infinite;
+}
+
+@keyframes harui-orb-pulse {
+    0% {
+        transform: scale(0.92);
+        opacity: 0.75;
+    }
+    70% {
+        transform: scale(1.28);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.28);
+        opacity: 0;
+    }
+}
+
+.harui-launcher-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+}
+
+.harui-launcher-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.harui-launcher-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: rgba(226, 232, 240, 0.85);
+}
+
+.harui-notif-dot {
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #0f172a;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+body.light-theme .harui-notif-dot {
+    border-color: #1e3a8a;
+}
+
+.harui-notif-dot.is-hidden {
+    opacity: 0;
+    transform: scale(0);
+    pointer-events: none;
+}
+
+/* =====================================
+   CHATBOT WINDOW
+===================================== */
+
+.harui-window {
+    position: fixed;
+    right: 24px;
+    bottom: 88px;
+    z-index: 2;
+    width: 410px;
+    max-width: calc(100vw - 32px);
+    height: min(600px, calc(100vh - 116px));
+    max-height: calc(100dvh - 110px);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    border: 1px solid var(--harui-border);
+    background: var(--harui-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--harui-shadow);
+    color: var(--harui-text);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px) scale(0.97);
+    transform-origin: bottom right;
+    transition:
+        opacity 0.24s ease,
+        visibility 0.24s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.harui-window.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.harui-window.is-minimized {
+    height: auto;
+}
+
+.harui-window.is-minimized .harui-modes,
+.harui-window.is-minimized .harui-messages,
+.harui-window.is-minimized .harui-suggestions,
+.harui-window.is-minimized .harui-footer,
+.harui-window.is-minimized .harui-error-banner {
+    display: none;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.harui-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(
+        135deg,
+        rgba(30, 58, 138, 0.28) 0%,
+        rgba(15, 23, 42, 0.45) 100%
+    );
+    border-bottom: 1px solid var(--harui-border);
+    flex-shrink: 0;
+}
+
+body.light-theme .harui-header {
+    background: linear-gradient(
+        135deg,
+        rgba(37, 99, 235, 0.08) 0%,
+        rgba(99, 102, 241, 0.06) 100%
+    );
+}
+
+.harui-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.harui-avatar {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--harui-blue), var(--harui-indigo));
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.harui-status-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid var(--harui-navy);
+}
+
+.harui-title-wrap {
+    min-width: 0;
+}
+
+.harui-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.harui-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--harui-text);
+    margin: 0;
+}
+
+.harui-status-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+
+.harui-fullname {
+    font-size: 11px;
+    color: var(--harui-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 2px 0 0;
+}
+
+.harui-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.harui-icon-btn {
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    border: 1px solid var(--harui-border);
+    background: var(--harui-surface);
+    color: var(--harui-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.harui-icon-btn:hover {
+    background: var(--harui-surface-elevated);
+    color: var(--harui-text);
+    border-color: var(--harui-border-strong);
+}
+
+.harui-icon-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--harui-ring);
+}
+
+/* =====================================
+   MODE SELECTOR BAR
+===================================== */
+
+.harui-modes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--harui-border);
+    background: rgba(11, 16, 32, 0.35);
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+}
+
+body.light-theme .harui-modes {
+    background: rgba(241, 245, 255, 0.72);
+}
+
+.harui-modes::-webkit-scrollbar {
+    display: none;
+}
+
+.harui-mode-btn {
+    border: 1px solid var(--harui-border);
+    background: transparent;
+    color: var(--harui-muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.harui-mode-btn:hover {
+    color: var(--harui-text);
+    border-color: var(--harui-border-strong);
+}
+
+.harui-mode-btn.is-active {
+    background: linear-gradient(135deg, var(--harui-blue), var(--harui-indigo));
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.harui-mode-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--harui-ring);
+}
+
+/* =====================================
+   CHAT MESSAGES AREA
+===================================== */
+
+.harui-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(96, 165, 250, 0.28) transparent;
+}
+
+.harui-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.harui-messages::-webkit-scrollbar-thumb {
+    background: rgba(96, 165, 250, 0.28);
+    border-radius: 999px;
+}
+
+.harui-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 88%;
+    animation: harui-msg-in 0.22s ease-out;
+}
+
+@keyframes harui-msg-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.harui-msg--assistant {
+    align-self: flex-start;
+}
+
+.harui-msg--user {
+    align-self: flex-end;
+}
+
+.harui-bubble {
+    padding: 11px 14px;
+    border-radius: 15px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+
+.harui-msg--assistant .harui-bubble {
+    background: var(--harui-surface);
+    border: 1px solid var(--harui-border);
+    border-top-left-radius: 5px;
+    color: var(--harui-text);
+}
+
+.harui-msg--user .harui-bubble {
+    background: linear-gradient(135deg, var(--harui-blue), var(--harui-indigo));
+    color: #ffffff;
+    border-top-right-radius: 5px;
+}
+
+/* Markdown formatting inside assistant messages */
+.harui-bubble p {
+    margin: 0 0 8px;
+}
+
+.harui-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.harui-bubble ul,
+.harui-bubble ol {
+    margin: 6px 0 8px 18px;
+    padding: 0;
+    list-style: disc;
+}
+
+.harui-bubble ol {
+    list-style: decimal;
+}
+
+.harui-bubble li {
+    margin-bottom: 4px;
+}
+
+.harui-bubble strong {
+    font-weight: 700;
+    color: inherit;
+}
+
+.harui-bubble a {
+    color: var(--harui-blue-bright);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.harui-msg--user .harui-bubble a {
+    color: #e0f2fe;
+}
+
+.harui-bubble code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.2);
+}
+
+.harui-bubble pre {
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #090d18;
+    border: 1px solid var(--harui-border);
+    overflow-x: auto;
+}
+
+body.light-theme .harui-bubble pre {
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+.harui-bubble pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.harui-msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--harui-muted);
+    padding: 0 2px;
+}
+
+.harui-msg--user .harui-msg-meta {
+    justify-content: flex-end;
+}
+
+.harui-copy-btn {
+    border: none;
+    background: transparent;
+    color: var(--harui-muted);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+
+.harui-copy-btn:hover {
+    color: var(--harui-blue-bright);
+    background: rgba(59, 130, 246, 0.1);
+}
+
+.harui-copy-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--harui-ring);
+}
+
+/* =====================================
+   TYPING INDICATOR
+===================================== */
+
+.harui-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 15px;
+    border-radius: 15px;
+    border-top-left-radius: 5px;
+    background: var(--harui-surface);
+    border: 1px solid var(--harui-border);
+    align-self: flex-start;
+}
+
+.harui-typing-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--harui-blue-bright);
+    opacity: 0.45;
+    animation: harui-typing-bounce 1.2s ease-in-out infinite;
+}
+
+.harui-typing-dot:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+.harui-typing-dot:nth-child(3) {
+    animation-delay: 0.36s;
+}
+
+@keyframes harui-typing-bounce {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+    30% {
+        transform: translateY(-4px);
+        opacity: 1;
+    }
+}
+
+/* =====================================
+   SUGGESTION CHIPS & ACTION LINKS
+===================================== */
+
+.harui-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--harui-border);
+    background: rgba(11, 16, 32, 0.24);
+    max-height: 92px;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+body.light-theme .harui-suggestions {
+    background: rgba(241, 245, 255, 0.55);
+}
+
+.harui-suggestions.is-empty {
+    display: none;
+}
+
+.harui-chip {
+    border: 1px solid var(--harui-border);
+    background: var(--harui-surface);
+    color: var(--harui-text);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.18s ease;
+}
+
+.harui-chip:hover {
+    border-color: var(--harui-blue-bright);
+    background: var(--harui-surface-elevated);
+    transform: translateY(-1px);
+}
+
+.harui-chip:focus-visible {
+    outline: none;
+    box-shadow: var(--harui-ring);
+}
+
+/* =====================================
+   ERROR BANNER & INPUT FOOTER
+===================================== */
+
+.harui-error-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #fecaca;
+    background: rgba(220, 38, 38, 0.18);
+    border-top: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+body.light-theme .harui-error-banner {
+    color: #991b1b;
+    background: rgba(254, 226, 226, 0.92);
+}
+
+.harui-error-banner.is-visible {
+    display: flex;
+}
+
+.harui-footer {
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--harui-border);
+    background: var(--harui-surface);
+    flex-shrink: 0;
+}
+
+.harui-input-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 6px 6px 6px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--harui-border);
+    background: var(--harui-navy);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.harui-input-row:focus-within {
+    border-color: var(--harui-blue-bright);
+    box-shadow: var(--harui-ring);
+}
+
+.harui-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--harui-text);
+    font-size: 13.5px;
+    line-height: 1.45;
+    resize: none;
+    min-height: 22px;
+    max-height: 96px;
+    padding: 4px 0;
+    outline: none;
+}
+
+.harui-input::placeholder {
+    color: var(--harui-muted);
+}
+
+.harui-send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(135deg, var(--harui-blue), var(--harui-indigo));
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.harui-send-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.harui-send-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+.harui-send-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--harui-ring);
+}
+
+.harui-footer-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding: 0 4px;
+    font-size: 10.5px;
+    color: var(--harui-muted);
+}
+
+/* =====================================
+   RESPONSIVE DESIGN (TABLET & MOBILE)
+===================================== */
+
+@media (max-width: 768px) {
+    .harui-window {
+        width: 380px;
+        right: 16px;
+        bottom: 84px;
+    }
+
+    .harui-launcher {
+        right: 16px;
+        bottom: 20px;
+    }
+
+    #back-to-top {
+        right: 17px;
+        bottom: 84px;
+    }
+}
+
+@media (max-width: 600px) {
+    .harui-launcher {
+        right: 16px;
+        bottom: 16px;
+        height: 48px;
+        padding: 0 15px 0 12px;
+    }
+
+    .harui-launcher-sub {
+        display: none;
+    }
+
+    #back-to-top {
+        right: 16px;
+        bottom: 76px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .harui-window {
+        right: 10px;
+        left: 10px;
+        bottom: 10px;
+        width: auto;
+        max-width: none;
+        height: calc(100dvh - 20px);
+        max-height: none;
+        border-radius: 18px;
+    }
+}
+
+/* =====================================
+   ACCESSIBILITY - REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .harui-launcher,
+    .harui-window,
+    .harui-msg,
+    .harui-chip,
+    .harui-icon-btn,
+    .harui-send-btn {
+        transition: none;
+        animation: none;
+    }
+
+    .harui-launcher-orb::after,
+    .harui-typing-dot {
+        animation: none;
+    }
+}
